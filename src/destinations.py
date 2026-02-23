@@ -63,6 +63,16 @@ def get_destinations() -> list[UnpDestination]:
             if row.get("disputed_name"):
                 # ne_name is used by extract_disputed to look up in the NE layer
                 d["ne_name"] = row["disputed_name"]
+            if row.get("merge_a3"):
+                d["merge_a3"] = [c.strip() for c in row["merge_a3"].split(";") if c.strip()]
+            if row.get("merge_disputed"):
+                d["merge_disputed"] = [
+                    n.strip() for n in row["merge_disputed"].split(";") if n.strip()
+                ]
+            if row.get("subtract_disputed"):
+                d["subtract_disputed"] = [
+                    n.strip() for n in row["subtract_disputed"].split(";") if n.strip()
+                ]
 
             results.append(d)
 

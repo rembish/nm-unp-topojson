@@ -10,6 +10,7 @@ from typing import TYPE_CHECKING, Any
 
 from shapely.ops import unary_union
 
+from .category_c import _find_disputed_geom
 from .utils import make_properties, to_feature
 
 if TYPE_CHECKING:
@@ -50,6 +51,7 @@ def extract_direct(
     dest: UnpDestination,
     subunits_gdf: gpd.GeoDataFrame,
     units_gdf: gpd.GeoDataFrame,
+    disputed_gdf: gpd.GeoDataFrame | None = None,
 ) -> UnpFeature | None:
     """Extract a feature directly from NE admin_0 layers.
 
@@ -57,10 +59,15 @@ def extract_direct(
     Matches on ADM0_A3, SU_A3, GU_A3, or ISO_A3 against dest's adm0_a3.
     Also tries NAME match as a last resort.
 
+    Optionally merges additional geometries via ``merge_a3`` (admin_0 A3
+    codes) and ``merge_disputed`` (name or ADM0_A3 codes from the disputed
+    layer).
+
     Args:
         dest: Destination config dict from ``get_destinations()``.
         subunits_gdf: Natural Earth admin_0_map_subunits GeoDataFrame.
         units_gdf: Natural Earth admin_0_map_units GeoDataFrame.
+        disputed_gdf: Optional disputed_areas GeoDataFrame for ``merge_disputed``.
 
     Returns:
         A GeoJSON Feature dict, or None if the feature could not be found.
@@ -85,14 +92,22 @@ def extract_direct(
     if geom is None:
         return None
 
-    # Merge additional features if specified
-    merge_a3: list[str] = dest.get("merge_a3", [])
-    if merge_a3:
-        parts = [geom]
-        for code in merge_a3:
-            extra = _find_geom(code, subunits_gdf, units_gdf)
+    parts: list[Any] = [geom]
+
+    # Merge additional admin_0 features (e.g. Baikonur into Kazakhstan)
+    for code in dest.get("merge_a3", []):
+        extra = _find_geom(code, subunits_gdf, units_gdf)
+        if extra is not None:
+            parts.append(extra)
+
+    # Merge features from the disputed layer (e.g. Halayib Triangle into Egypt)
+    if disputed_gdf is not None:
+        for lookup in dest.get("merge_disputed", []):
+            extra = _find_disputed_geom(lookup, disputed_gdf)
             if extra is not None:
                 parts.append(extra)
+
+    if len(parts) > 1:
         geom = unary_union(parts)
 
     return to_feature(geom, make_properties(dest))

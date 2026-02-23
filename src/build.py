@@ -141,7 +141,7 @@ def _extract_feature(
     name = dest["name"]
 
     if strategy == "direct":
-        return extract_direct(dest, subunits, units)
+        return extract_direct(dest, subunits, units, disputed)
 
     elif strategy == "subunit":
         return extract_subunit(dest, subunits)
