@@ -9,7 +9,7 @@ from pathlib import Path
 OUTPUT_DIR = Path(__file__).resolve().parent / "output"
 
 REQUIRED_PROPS = ["unp_index", "name", "region", "sovereign", "type"]
-TOTAL_REGIONS = 264
+TOTAL_REGIONS = 265
 
 
 def _valid_indices() -> set[int]:

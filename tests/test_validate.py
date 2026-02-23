@@ -11,8 +11,8 @@ import pytest
 
 import validate
 
-# Canonical index set: 1-265 minus #58 (Crimea merged into Ukraine)
-_VALID_IDX: set[int] = set(range(1, 266)) - {58}
+# Canonical index set: 1-265 (all regions including Crimea #58)
+_VALID_IDX: set[int] = set(range(1, 266))
 
 
 def _write_geojson(path: Path, features: list) -> None:
@@ -48,8 +48,8 @@ def _make_feature(idx: int, name: str = "Test", geom: dict | None = None) -> dic
 # ---------------------------------------------------------------------------
 
 
-def test_validate_geojson_all_264(tmp_path: Path) -> None:
-    """validate_geojson returns True when all 264 features are valid."""
+def test_validate_geojson_all_265(tmp_path: Path) -> None:
+    """validate_geojson returns True when all 265 features are valid."""
     features = [_make_feature(i) for i in sorted(_VALID_IDX)]
     path = tmp_path / "merged.geojson"
     _write_geojson(path, features)
@@ -111,16 +111,16 @@ def test_validate_geojson_missing_unp_index(tmp_path: Path) -> None:
 # ---------------------------------------------------------------------------
 
 
-def test_validate_topojson_264(tmp_path: Path) -> None:
-    """validate_topojson returns True when exactly 264 geometries are present."""
-    geoms = [{"type": "Polygon", "arcs": [[i]]} for i in range(264)]
+def test_validate_topojson_265(tmp_path: Path) -> None:
+    """validate_topojson returns True when exactly 265 geometries are present."""
+    geoms = [{"type": "Polygon", "arcs": [[i]]} for i in range(265)]
     path = tmp_path / "unp-265.json"
     _write_topojson(path, geoms)
     assert validate.validate_topojson(path) is True
 
 
 def test_validate_topojson_wrong_count(tmp_path: Path) -> None:
-    """validate_topojson returns False for non-264 geometry count."""
+    """validate_topojson returns False for non-265 geometry count."""
     geoms = [{"type": "Polygon", "arcs": [[i]]} for i in range(100)]
     path = tmp_path / "unp-265.json"
     _write_topojson(path, geoms)
@@ -130,7 +130,7 @@ def test_validate_topojson_wrong_count(tmp_path: Path) -> None:
 def test_validate_topojson_large_file_warning(tmp_path: Path, capsys) -> None:
     """validate_topojson warns when file size exceeds 600 KB."""
     # Write a file > 600 KB
-    geoms = [{"type": "Polygon", "arcs": [[i]], "padding": "x" * 3000} for i in range(264)]
+    geoms = [{"type": "Polygon", "arcs": [[i]], "padding": "x" * 3000} for i in range(265)]
     path = tmp_path / "unp-265.json"
     _write_topojson(path, geoms)
     validate.validate_topojson(path)
@@ -149,7 +149,7 @@ def test_main_passes(tmp_path: Path) -> None:
     geojson_path = tmp_path / "merged.geojson"
     _write_geojson(geojson_path, features)
 
-    geoms = [{"type": "Polygon", "arcs": [[i]]} for i in range(264)]
+    geoms = [{"type": "Polygon", "arcs": [[i]]} for i in range(265)]
     topojson_path = tmp_path / "unp-265.json"
     _write_topojson(topojson_path, geoms)
 
@@ -164,7 +164,7 @@ def test_main_passes(tmp_path: Path) -> None:
 
 def test_main_fails_missing_geojson(tmp_path: Path) -> None:
     """main() exits 1 when merged.geojson is missing."""
-    geoms = [{"type": "Polygon", "arcs": [[i]]} for i in range(264)]
+    geoms = [{"type": "Polygon", "arcs": [[i]]} for i in range(265)]
     topojson_path = tmp_path / "unp-265.json"
     _write_topojson(topojson_path, geoms)
 
