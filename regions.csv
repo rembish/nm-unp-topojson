@@ -245,7 +245,7 @@ unp_index,name,region,type,sovereign,iso_a2,iso_a3,iso_n3,strategy,adm0_a3,su_a3
 244,Türkiye,Middle East,country,Turkey,TR,TUR,792,direct,TUR,,,,,,,,,,,
 245,Turkmenistan,Asia,country,Turkmenistan,TM,TKM,795,direct,TKM,,,,,,,,,,,
 246,Turks and Caicos,Caribbean,territory,United Kingdom,TC,TCA,796,direct,TCA,,,,,,,,,,,
-247,Tuva Republic,Asia,subnational,Russia,,,,admin1,RUS,,Tuva,,,,,,,,,
+247,Tuva Republic,Europe,subnational,Russia,,,,admin1,RUS,,Tuva,,,,,,,,,
 248,Tuvalu,Oceania,country,Tuvalu,TV,TUV,798,direct,TUV,,,,,,,,,,,
 249,Uganda,Africa,country,Uganda,UG,UGA,800,direct,UGA,,,,,,,,,,,
 250,Ukraine,Europe,country,Ukraine,UA,UKR,804,group_remainder,UKR,,,,,,,58,,,,
