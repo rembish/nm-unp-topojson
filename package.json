@@ -1,5 +1,5 @@
 {
-  "name": "nm-unp-topojson",
+  "name": "@rembish/nm-unp-topojson",
   "version": "1.0.0",
   "description": "TopoJSON world map with 265 NomadMania UN+ regions",
   "main": "unp-265.json",
@@ -20,6 +20,7 @@
   "license": "CC-BY-4.0",
   "repository": {
     "type": "git",
-    "url": "git@github.com:rembish/nm-unp-topojson.git"
-  }
+    "url": "https://github.com/rembish/nm-unp-topojson.git"
+  },
+  "homepage": "https://github.com/rembish/nm-unp-topojson"
 }

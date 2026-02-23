@@ -2,12 +2,37 @@
 
 Public-domain TopoJSON world map with **265 polygons** matching the [NomadMania](https://nomadmania.com/) UN+ region list.
 
-## Output Files
+## Install
+
+```bash
+npm install @rembish/nm-unp-topojson
+```
+
+## CDN
+
+```
+https://unpkg.com/@rembish/nm-unp-topojson/unp-265.json
+https://unpkg.com/@rembish/nm-unp-topojson/unp-265-markers.json
+```
+
+## Files
 
 | File | Size | Description |
 |------|------|-------------|
-| `unp-265.json` | ~350 KB | Full-detail TopoJSON, 265 polygon features |
-| `unp-265-markers.json` | ~300 KB | Compact variant: tiny territories replaced with Point markers |
+| `unp-265.json` | 220 KB | Full-detail TopoJSON, 265 polygon features |
+| `unp-265-markers.json` | 264 KB | Compact variant: tiny territories (< 1 000 km²) replaced with Point markers |
+
+## Usage
+
+```js
+import topology from "@rembish/nm-unp-topojson/unp-265.json";
+// or fetch from CDN:
+const topology = await fetch("https://unpkg.com/@rembish/nm-unp-topojson/unp-265.json").then(r => r.json());
+
+// with topojson-client:
+import { feature } from "topojson-client";
+const regions = feature(topology, topology.objects.merged);
+```
 
 ## Feature Properties
 
@@ -17,7 +42,7 @@ Each feature carries:
 |----------|------|-------------|
 | `unp_index` | int | NomadMania UN+ region number (1–265, alphabetical) |
 | `name` | str | Region name |
-| `region` | str | Geographic macro-region (11 regions) |
+| `region` | str | Geographic macro-region (11 values, see below) |
 | `sovereign` | str | Sovereign state |
 | `type` | str | `country`, `territory`, `subnational`, `disputed` |
 | `iso_a2` | str\|null | ISO 3166-1 alpha-2 |
@@ -42,61 +67,39 @@ All sources are compatible with public-domain or permissive licensing:
 ## Build
 
 ```bash
-# Install dependencies
-make venv
-
-# Download Natural Earth shapefiles
-make download
-
-# Build merged GeoJSON → simplify → validate
-make all
+make venv       # create .venv and install Python dev dependencies
+make download   # download Natural Earth 10m shapefiles
+make all        # build → simplify → markers → validate → dist
 ```
 
-### Individual targets
+Individual targets:
 
 ```
-make download    Download Natural Earth 10m shapefiles
-make build       Run Python build pipeline → output/merged.geojson
-make simplify    Run mapshaper → output/unp-265.json
-make markers     Build point-marker variant → output/unp-265-markers.json
-make validate    Validate output files
-make dist        Copy output files to project root
-make check       Lint + typecheck + test
-make serve       Serve viewer at http://localhost:8000/viewer.html
+make build      Run Python build pipeline → output/merged.geojson
+make simplify   Run mapshaper → output/unp-265.json  (default: SIMPLIFY=3%)
+make markers    Build point-marker variant → output/unp-265-markers.json
+make validate   Validate output files
+make dist       Copy output files to project root
+make check      Lint + typecheck + test
+make serve      Serve viewer at http://localhost:8000/viewer.html
 ```
 
-### Tuning simplification
+Tuning simplification:
 
 ```bash
-make simplify SIMPLIFY=5%    # more detail (larger file)
-make simplify SIMPLIFY=1%    # more compression (smaller file)
+make simplify SIMPLIFY=5%   # more detail (larger file)
+make simplify SIMPLIFY=1%   # more compression (smaller file)
 ```
-
-## Development
-
-```bash
-make venv        # create .venv and install dev dependencies
-make check       # ruff + black + mypy + pytest (80% coverage required)
-```
-
-## Region Data
-
-All 265 UN+ regions are defined in `regions.csv` with extraction strategy and metadata. Strategies:
-
-| Strategy | Count | Description |
-|----------|-------|-------------|
-| `direct` | 233 | Select country/territory directly from Natural Earth |
-| `admin1` | 10 | Dissolve admin-1 provinces |
-| `island_bbox` | 6 | Extract island from parent MultiPolygon by bounding box |
-| `disputed` | 5 | Use Natural Earth disputed areas layer |
-| `subunit` | 5 | Select from map_subunits layer |
-| `group_remainder` | 4 | Country minus subnational features |
-| `point` | 2 | Point marker (no polygon) |
 
 ## Viewer
 
-Open `viewer.html` in a browser after running `make dist` (or `make serve`):
+Open `viewer.html` in a browser after `make dist` (or `make serve`):
 
 - Toggle between Full and Markers variants
 - Hover features for name, region, sovereign, area
 - Zoom and pan with mouse
+
+## License
+
+Data: [CC BY 4.0](https://creativecommons.org/licenses/by/4.0/) — derived from Natural Earth (public domain) and geoBoundaries (CC-BY).
+Build tooling: MIT.
