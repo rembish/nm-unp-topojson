@@ -51,14 +51,16 @@ def extract_disputed(
 
 
 def _find_disputed_geom(name: str, disputed_gdf: gpd.GeoDataFrame) -> Any | None:
-    """Find a geometry from the disputed layer by name.
+    """Find a geometry from the disputed layer by name or ADM0_A3 code.
 
-    Searches across NAME, BRK_NAME, NAME_LONG, and ADMIN fields using a
-    case-insensitive substring match.
+    First searches across NAME, BRK_NAME, NAME_LONG, and ADMIN fields using a
+    case-insensitive substring match.  Falls back to an exact ``ADM0_A3``
+    match, which is useful for features whose NAME is a generic country name
+    (e.g. South Ossetia has NAME="Georgia" and ADM0_A3="B37").
 
     Args:
-        name: Name (or partial name) to search for.
-        disputed_gdf: Natural Earth breakaway_disputed_areas GeoDataFrame.
+        name: Name/partial name to search, or an exact ADM0_A3 code (e.g. "B37").
+        disputed_gdf: Natural Earth disputed_areas GeoDataFrame.
 
     Returns:
         A dissolved shapely geometry, or None if not found.
@@ -67,6 +69,11 @@ def _find_disputed_geom(name: str, disputed_gdf: gpd.GeoDataFrame) -> Any | None
         if field not in disputed_gdf.columns:
             continue
         matches = disputed_gdf[disputed_gdf[field].str.lower().str.contains(name.lower(), na=False)]
+        if len(matches) > 0:
+            return matches.dissolve().geometry.iloc[0]
+    # Fall back to exact ADM0_A3 match (for features with generic NAMEs)
+    if "ADM0_A3" in disputed_gdf.columns:
+        matches = disputed_gdf[disputed_gdf["ADM0_A3"].str.upper() == name.upper()]
         if len(matches) > 0:
             return matches.dissolve().geometry.iloc[0]
     return None
