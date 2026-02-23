@@ -123,22 +123,27 @@ def extract_group_remainder(
     subunits_gdf: gpd.GeoDataFrame,
     units_gdf: gpd.GeoDataFrame,
     built_features: dict[int, UnpFeature],
+    disputed_gdf: gpd.GeoDataFrame | None = None,
 ) -> UnpFeature | None:
     """Extract a feature that is the remainder after subtracting other UNP destinations.
 
     Takes the parent admin_0 feature and subtracts geometries of already-built
-    UNP destinations specified by subtract_indices.
+    UNP destinations specified by subtract_indices.  Also supports subtracting
+    geometries from the disputed layer via ``subtract_disputed``.
 
     Args:
         dest: Destination config dict from ``get_destinations()``.
         subunits_gdf: Natural Earth admin_0_map_subunits GeoDataFrame.
         units_gdf: Natural Earth admin_0_map_units GeoDataFrame.
         built_features: Dict of already-built features keyed by unp_index.
+        disputed_gdf: Optional disputed_areas GeoDataFrame for ``subtract_disputed``.
 
     Returns:
         A GeoJSON Feature dict, or None if the country geometry is not found
         or the remainder is empty.
     """
+    from shapely.geometry import shape
+
     adm0 = dest.get("adm0_a3")
     subtract_indices: list[int] = dest.get("subtract_indices", [])
 
@@ -149,16 +154,18 @@ def extract_group_remainder(
     if country_geom is None:
         return None
 
-    if not subtract_indices:
-        return to_feature(country_geom, make_properties(dest))
-
     subtract_geoms = []
+
     for idx in subtract_indices:
         feat = built_features.get(idx)
         if feat:
-            from shapely.geometry import shape
-
             subtract_geoms.append(shape(feat["geometry"]))
+
+    if disputed_gdf is not None:
+        for lookup in dest.get("subtract_disputed", []):
+            extra = _find_disputed_geom(lookup, disputed_gdf)
+            if extra is not None:
+                subtract_geoms.append(extra)
 
     if not subtract_geoms:
         return to_feature(country_geom, make_properties(dest))

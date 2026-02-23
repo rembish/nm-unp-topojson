@@ -9,15 +9,24 @@ from pathlib import Path
 OUTPUT_DIR = Path(__file__).resolve().parent / "output"
 
 REQUIRED_PROPS = ["unp_index", "name", "region", "sovereign", "type"]
-TOTAL_REGIONS = 265
+TOTAL_REGIONS = 264
+
+
+def _valid_indices() -> set[int]:
+    """Return the set of valid unp_index values from regions.csv."""
+    import csv
+
+    regions_csv = Path(__file__).resolve().parent / "regions.csv"
+    with regions_csv.open(newline="", encoding="utf-8") as f:
+        return {int(row["unp_index"]) for row in csv.DictReader(f)}
 
 
 def validate_geojson(path: Path) -> bool:
     """Validate the merged GeoJSON file.
 
     Checks:
-    - Exactly 265 features present.
-    - All unp_index values are unique and span 1-265.
+    - Exactly 264 features present.
+    - All unp_index values are unique and match regions.csv.
     - All required properties are non-null on every feature.
     - Every feature has a geometry.
 
@@ -60,7 +69,7 @@ def validate_geojson(path: Path) -> bool:
         if geom is None:
             errors.append(f"[{idx}] {props.get('name', '???')}: missing geometry")
 
-    expected = set(range(1, TOTAL_REGIONS + 1))
+    expected = _valid_indices()
     missing = sorted(expected - indices)
     extra = sorted(indices - expected)
 
@@ -88,14 +97,14 @@ def validate_topojson(path: Path) -> bool:
     """Validate the final TopoJSON file.
 
     Checks:
-    - Total geometry count across all objects equals 265.
+    - Total geometry count across all objects equals 264.
     - File size is within the 600 KB target (warns if exceeded).
 
     Args:
         path: Path to the ``unp-265.json`` TopoJSON file to validate.
 
     Returns:
-        ``True`` if the geometry count is exactly 265, ``False`` otherwise.
+        ``True`` if the geometry count is exactly 264, ``False`` otherwise.
     """
     print(f"\nValidating {path}...")
 

@@ -27,7 +27,7 @@ if TYPE_CHECKING:
 DATA_DIR = Path(__file__).resolve().parent.parent / "data"
 OUTPUT_DIR = Path(__file__).resolve().parent.parent / "output"
 
-TOTAL_REGIONS = 265
+TOTAL_REGIONS = 264
 
 
 def load_data() -> tuple[gpd.GeoDataFrame, gpd.GeoDataFrame, gpd.GeoDataFrame, gpd.GeoDataFrame]:
@@ -96,7 +96,7 @@ def build_features(
 
     # Second pass: build group_remainder features (depend on first pass results)
     for dest in deferred:
-        feature = extract_group_remainder(dest, subunits, units, built)
+        feature = extract_group_remainder(dest, subunits, units, built, disputed)
         if feature:
             built[dest["unp_index"]] = feature
         else:

@@ -12,18 +12,19 @@ import pytest
 from src.destinations import get_destinations
 
 
-def test_get_destinations_returns_265() -> None:
-    """get_destinations returns exactly 265 entries."""
+def test_get_destinations_returns_264() -> None:
+    """get_destinations returns exactly 264 entries (Crimea merged into Ukraine)."""
     dests = get_destinations()
-    assert len(dests) == 265
+    assert len(dests) == 264
 
 
 def test_all_indices_present() -> None:
-    """All unp_index values 1–265 are present with no duplicates."""
+    """All unp_index values are unique and no duplicates; 58 (Crimea) removed."""
     dests = get_destinations()
     indices = [d["unp_index"] for d in dests]
-    assert sorted(indices) == list(range(1, 266))
-    assert len(set(indices)) == 265
+    assert len(indices) == len(set(indices)), "Duplicate indices found"
+    assert 58 not in indices, "Crimea (#58) should have been removed"
+    assert 265 in indices, "Last index 265 should still be present"
 
 
 def test_required_fields_present() -> None:
