@@ -1,0 +1,25 @@
+{
+  "name": "nm-unp-topojson",
+  "version": "1.0.0",
+  "description": "TopoJSON world map with 265 NomadMania UN+ regions",
+  "main": "unp-265.json",
+  "files": [
+    "unp-265.json",
+    "unp-265-markers.json"
+  ],
+  "keywords": [
+    "topojson",
+    "geojson",
+    "world",
+    "map",
+    "nomadmania",
+    "unp",
+    "countries",
+    "territories"
+  ],
+  "license": "CC-BY-4.0",
+  "repository": {
+    "type": "git",
+    "url": "git@github.com:rembish/nm-unp-topojson.git"
+  }
+}
