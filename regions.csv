@@ -191,7 +191,7 @@ unp_index,name,region,type,sovereign,iso_a2,iso_a3,iso_n3,strategy,adm0_a3,su_a3
 190,Qatar,Middle East,country,Qatar,QA,QAT,634,direct,QAT,,,,,,,,,,,
 191,Reunion,Africa,territory,France,RE,REU,638,direct,REU,,,,,,,,,,,
 192,Romania,Europe,country,Romania,RO,ROU,642,direct,ROU,,,,,,,,,,,
-193,Russia,Europe,country,Russia,RU,RUS,643,group_remainder,RUS,,,,,,,47;64;109;247,,,,
+193,Russia,Europe,country,Russia,RU,RUS,643,group_remainder,RUS,,,,,,,47;58;64;109;247,,,,
 194,Rwanda,Africa,country,Rwanda,RW,RWA,646,direct,RWA,,,,,,,,,,,
 195,Saba,Caribbean,territory,Netherlands,,,,island_bbox,,,,BES,"-63.35,17.58,-63.17,17.68",,,,,,,
 196,Saint Helena,Atlantic,territory,United Kingdom,SH,SHN,654,island_bbox,,,,SHN,"-5.85,-16.1,-5.55,-15.85",,,,,,,
