@@ -138,11 +138,10 @@ def test_specific_entries() -> None:
     assert 47 in russia["subtract_indices"]
     assert 64 in russia["subtract_indices"]
 
-    # Pitcairn (#185) — point strategy
+    # Pitcairn (#185) — subunit (NE has actual polygon geometry)
     pitcairn = dests[185]
-    assert pitcairn["strategy"] == "point"
-    assert pitcairn["lat"] == pytest.approx(-25.07)
-    assert pitcairn["lon"] == pytest.approx(-130.09)
+    assert pitcairn["strategy"] == "subunit"
+    assert pitcairn["su_a3"] == "PCN"
 
     # England (#73) — subunit
     england = dests[73]
